@@ -27,7 +27,7 @@ export const POST = mountMcpAppRoute({
   toolScopes: supportScopes,
   // Anything that is not a support tool needs `notes.read`.
   toolPolicy: ({ tool, principal }) =>
-    tool.name in supportScopes || mayReadNotes(principal),
+    Object.hasOwn(supportScopes, tool.name) || mayReadNotes(principal),
   resourcePolicy: ({ principal }) => mayReadNotes(principal),
   effects: ['read'],
 });

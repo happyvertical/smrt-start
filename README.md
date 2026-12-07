@@ -184,7 +184,8 @@ the project root. Nothing else changes, and this app does the rest:
 - **Notes is optional.** `NOTES` in `src/lib/features.ts` is `'auto'` (the
   default: kept with no cookbook, dropped with one), `'keep'` or `'drop'`.
   Dropped, `Note` is not scanned or migrated, the Notes tests are skipped, the
-  assistant has no tools, `/mcp` serves none, and `/` opens the cookbook's first
+  assistant has no tools, `/mcp` serves no Note tools (support tools stay, when
+  configured), and `/` opens the cookbook's first
   section. Kept next to a cookbook, Notes stays on `/` (the shell's title
   links there). To remove the example for good, delete `Note.ts`, the Notes
   page and its tests.

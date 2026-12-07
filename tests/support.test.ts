@@ -190,6 +190,19 @@ describe('support: the app mounts, over the in-memory client', () => {
     expect(JSON.stringify(await written.json())).toMatch(/unknown/i);
   });
 
+  it('serves the support tools to a signed-in session too', async () => {
+    const session = {
+      ...person,
+      sessionId: 'session-1',
+      permissions: ['support.read'],
+    };
+    expect(await toolNames(mcp, session)).toEqual([
+      'support_requests_get',
+      'support_requests_list',
+      'support_status',
+    ]);
+  });
+
   it('keeps note and support scopes apart', async () => {
     expect(
       await toolNames(mcp, anonymous, bearer('smrt_mcp_notes_000000000001')),
