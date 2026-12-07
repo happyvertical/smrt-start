@@ -12,9 +12,9 @@ import {
 import type { Cookbook } from '@happyvertical/smrt-types';
 import { webMcpToolDefinitions } from '@happyvertical/smrt-virt-web';
 import type { ComponentProps } from 'svelte';
+import { resolveExport } from '#lib/cookbook/exports.js';
+import { signOut } from '#lib/sign-out.js';
 import { page } from '$app/state';
-import { resolveExport } from '$lib/cookbook/exports';
-import { signOut } from '$lib/sign-out';
 import type { LayoutProps } from './$types';
 
 type DockRegistry = Parameters<

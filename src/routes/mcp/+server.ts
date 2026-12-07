@@ -1,7 +1,7 @@
 import { mountMcpAppRoute } from '@happyvertical/smrt-app-mcp/sveltekit';
 
-import { Note } from '$lib/models/Note';
-import { runtime } from '$lib/server/smrt';
+import { Note } from '#lib/models/Note.js';
+import { runtime } from '#lib/server/smrt.js';
 
 /**
  * Remote MCP: read-only Note tools for a principal holding `notes.read` (the

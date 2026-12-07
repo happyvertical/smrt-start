@@ -1,7 +1,7 @@
 import { mountAssistantRoutes } from '@happyvertical/smrt-chat/sveltekit';
 
-import { notesEnabled } from '$lib/features';
-import { runtime } from '$lib/server/smrt';
+import { notesEnabled } from '#lib/features.js';
+import { runtime } from '#lib/server/smrt.js';
 
 // Provider, model, and key variable come from the `ai` block in smrt.config.ts.
 export const { GET, POST } = mountAssistantRoutes({

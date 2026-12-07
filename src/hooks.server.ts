@@ -1,3 +1,3 @@
-import { runtime } from '$lib/server/smrt';
+import { runtime } from '#lib/server/smrt.js';
 
 export const { handle, init } = runtime;

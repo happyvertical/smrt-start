@@ -1,7 +1,7 @@
 import { createSessionLayoutLoad } from '@happyvertical/smrt-app-runtime/sveltekit';
 
-import { notesEnabled } from '$lib/features';
-import { loadCookbook } from '$lib/server/cookbook';
+import { notesEnabled } from '#lib/features.js';
+import { loadCookbook } from '#lib/server/cookbook.js';
 import type { LayoutServerLoad } from './$types';
 
 const session = createSessionLayoutLoad();

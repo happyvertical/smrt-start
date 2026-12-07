@@ -31,9 +31,9 @@ import {
 } from '@happyvertical/smrt-svelte/overview/server';
 import type { Cookbook } from '@happyvertical/smrt-types';
 
-import { resolveExport } from '$lib/cookbook/exports';
-import { hasCookbookFile } from '$lib/features';
-import { runtime } from '$lib/server/smrt';
+import { resolveExport } from '#lib/cookbook/exports.js';
+import { hasCookbookFile } from '#lib/features.js';
+import { runtime } from '#lib/server/smrt.js';
 
 /** The shell's preference surface id; the layout is stored once per person. */
 export const SHELL_SURFACE = 'admin';

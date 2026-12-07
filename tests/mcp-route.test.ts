@@ -8,6 +8,7 @@ const owner = {
   user: { id: 'owner-1' },
   tenantId: 'tenant-1',
   sessionId: 'session-1',
+  principalKind: 'human',
   permissions: ['notes.create', 'notes.read'],
 };
 
@@ -31,6 +32,12 @@ describe.skipIf(!notesEnabled())('/mcp', () => {
 
   it('lists nothing to an anonymous caller', async () => {
     expect(await toolNames(POST, { user: null, permissions: [] })).toEqual([]);
+  });
+
+  it('lists nothing to a session the runtime has not classified', async () => {
+    expect(await toolNames(POST, { ...owner, principalKind: null })).toEqual(
+      [],
+    );
   });
 
   it('refuses a bad bearer token instead of falling back to the session', async () => {

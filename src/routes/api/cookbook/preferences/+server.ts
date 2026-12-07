@@ -1,8 +1,8 @@
 import { PreferenceAccessError } from '@happyvertical/smrt-preferences';
 import { error, json } from '@sveltejs/kit';
 
-import { hasCookbookFile } from '$lib/features';
-import { saveCookbookEdits } from '$lib/server/cookbook';
+import { hasCookbookFile } from '#lib/features.js';
+import { saveCookbookEdits } from '#lib/server/cookbook.js';
 import type { RequestHandler } from './$types';
 
 /**

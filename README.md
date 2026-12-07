@@ -268,7 +268,7 @@ s-m-r-t change named next to it ships, or is marked as staying.
 | `package.json` `name` (`@smrt-app/start`) | Must be a scoped name; an unscoped name breaks generated registration at runtime | Stays: happyvertical/smrt#3408 makes the scoped-name rule explicit and fails early instead |
 | `vite.config.ts` (`objectsDir`) | The preset scans `src/lib/objects` by default; this app keeps models in `src/lib/models` | Not a gap: an app choice |
 | `pnpm-workspace.yaml` (`minimumReleaseAgeExclude`) | Lets pnpm install s-m-r-t releases younger than its supply-chain age window | Not a smrt gap: entries can go once the release is older than the window |
-| `svelte.config.js`, `tsconfig.json`, `src/app.html`, `vitest.config.ts`, `biome.json` (also leaves `smrt.cookbook.json` unformatted: apply writes it) | SvelteKit, TypeScript, Vitest, and Biome configuration | Not a smrt gap |
+| `vite.config.ts` (SvelteKit options), `package.json` `imports` (`#lib`), `tsconfig.json`, `src/app.html`, `vitest.config.ts`, `biome.json` (also leaves `smrt.cookbook.json` unformatted: apply writes it) | SvelteKit, TypeScript, Vitest, and Biome configuration | Not a smrt gap |
 
 ## Framework gaps
 
@@ -287,15 +287,22 @@ intake this list last waited on: the cookbook shell (smrt-svelte `./cookbook`)
 and `smrt cookbook apply`, which copies this template by default
 (smrt-start#4).
 
-Still open on 0.57.2:
+s-m-r-t 0.77.1 moved applications to SvelteKit 3: options live in
+`vite.config.ts` (there is no `svelte.config.js`) and app imports use `#lib/*`
+with a file extension. It also generates `/api/_resources`, which earlier
+releases skipped (happyvertical/smrt#3913).
+
+Still open on 0.77.1:
 
 - **ChatGPT** needs a hosted profile with public OAuth; this template is
   local-only, and smrt-app-mcp validates bearer tokens but is not an OAuth
   authorization server.
-- **`/api/_resources` is not generated.** The `smrt()` preset checks for
-  `@happyvertical/smrt-users/sveltekit` with CommonJS resolution, which that
-  package's import-only exports refuse, so the build logs `Skipping _resources
-  route` although smrt-users is a dependency (happyvertical/smrt#3913).
+- **`pnpm test` fails the signed-in `/mcp` tests.** smrt-vitest puts its test
+  home inside this checkout, and the local runtime refuses to store data there
+  (happyvertical/smrt#6020).
+- **Signing out of the local profile is one-way.** The owner invitation works
+  once and nothing issues a new sign-in link afterwards
+  (happyvertical/smrt#6021).
 
 ## License
 
