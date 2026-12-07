@@ -1,10 +1,10 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const compose = readFileSync('compose.yaml', 'utf8');
 const dockerfile = readFileSync('Dockerfile', 'utf8');
 const config = readFileSync('smrt.config.ts', 'utf8');
-const ci = readFileSync('.github/workflows/ci.yml', 'utf8');
+const CI_WORKFLOW = '.github/workflows/ci.yml';
 
 /** The text of one top-level service block. */
 function service(name: string): string {
@@ -76,7 +76,9 @@ describe('deployment declaration (x-happyvertical)', () => {
     );
   });
 
-  it('is checked in CI', () => {
-    expect(ci).toContain('pnpm deploy:check');
+  // `smrt cookbook apply` does not copy `.github`: a generated app has no
+  // workflow to check.
+  it.skipIf(!existsSync(CI_WORKFLOW))('is checked in CI', () => {
+    expect(readFileSync(CI_WORKFLOW, 'utf8')).toContain('pnpm deploy:check');
   });
 });

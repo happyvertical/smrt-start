@@ -79,11 +79,13 @@ async function saveEdits(next: Cookbook) {
     catalog={data.cookbookApp.catalog}
     {resolveExport}
     href={withoutTrailingSlash}
-    title="smrt starter"
+    title={data.cookbookApp.cookbook.name ?? 'smrt starter'}
     currentHref={page.url.pathname}
     settingsHref="/settings"
     {webmcp}
     runtimeDiagnostics={data.session.authenticated}
+    user={data.session.user}
+    onSignOut={signOut}
     layoutEditing={data.session.authenticated}
     oncookbookchange={data.session.authenticated ? saveEdits : undefined}
     {dock}
