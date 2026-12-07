@@ -75,9 +75,11 @@ change its password, or the published default stays valid in the database.
 - **Browser agents (WebMCP).** While you are signed in, the page registers
   read-only `note_list` and `note_get` tools with browsers that support
   WebMCP.
-- **MCP clients.** `POST /mcp` serves the read-only Note tools to a caller
-  that holds `notes.read`: your signed-in browser session, or a local MCP
-  client with a token (next section).
+- **MCP clients.** `POST /mcp` serves read-only tools to your signed-in browser
+  session or a local MCP client with a token (next section): the Note tools to
+  a caller that holds `notes.read`, and the support tools to one that holds
+  `support.read`.
+- **Help.** Only when support is configured (see "In-app support").
 
 ## Use it from a local MCP client
 
@@ -118,6 +120,31 @@ Through the bridge, a `notes.read` token lists `note_get` and `note_list` and
 can call them, in `pnpm dev` and in the production build. Without a token,
 `tools/list` returns an empty list. A refused token makes every request after
 `initialize` fail with the bridge error `MCP upstream request failed`.
+
+From a terminal, the same endpoint through `smrt-app`:
+
+```bash
+pnpm exec smrt-app --name notes --env-prefix NOTES --config-dir notes \
+  --default-server-url http://127.0.0.1:5173 --mcp-path /mcp -- \
+  mcp tools --token-env NOTES_TOKEN
+```
+
+## In-app support
+
+Set `WORK_SUPPORT_URL`, `WORK_SUPPORT_PRODUCT_KEY` and `WORK_SUPPORT_SECRET`
+(server only; all three, or none). The navigation then has a Help entry, and
+`/help` lets a signed-in person report a problem and read and reply to their own
+requests, also as WebMCP tools with a confirmation for writes. With nothing set
+there is no entry, the page is empty, and `/mcp` has no support tools; with only
+some set, the app does not start. Screenshots need `BODY_SIZE_LIMIT=15M`.
+
+Work is told only an id made of the tenant and user ids (`identify` in
+`src/lib/server/support.ts`). Changing it hides earlier requests.
+
+A token created with `--scopes support.read` (used from either client above) lists `support_status`,
+`support_requests_list` and `support_requests_get` on `/mcp`. Reporting and
+replying are not served there, because `/mcp` is read-only: use the page, its
+WebMCP tools, or `/api/support/` with your session.
 
 ## Use OpenAI instead of Anthropic
 
@@ -176,12 +203,14 @@ the project root. Nothing else changes, and this app does the rest:
 - **Language and AI provider settings.** A cookbook naming `languages.settings`
   or `inference.settings` adds those panels to `/settings` and serves their REST
   operations under `/api/settings/` (`src/lib/server/settings.ts`). The panels
-  also register WebMCP tools, with a confirmation for writes; the remote `/mcp`
-  route does not carry these operations, and there are no CLI commands for them.
-  The local profile keeps its own secrets master key. A deployed profile needs
-  `SMRT_SECRET_MASTER_KEY`, which `compose.yaml` does not pass through; without
-  it provider settings answer unavailable. People choose from the named vendors
-  only, until you list other base URLs in `ALLOWED_BASE_URLS`.
+  also register WebMCP tools, with a confirmation for writes. None of these
+  operations, reads included, is on `/mcp` or has a CLI command yet: s-m-r-t's
+  mount builds its MCP tools for one already-known caller, and the `/mcp` route
+  needs them before it knows who is calling. The local profile keeps its own
+  secrets master key; a deployed profile needs `SMRT_SECRET_MASTER_KEY` (which
+  `compose.yaml` passes through), and without it provider settings answer
+  unavailable. People choose from the named vendors only, until you list other
+  base URLs in `allowedBaseUrls`.
 - **Demo data.** Nothing is seeded. `demoSeed` in a recipe describes fixtures for
   browser demos, not records, and has no server-side contract yet.
 
@@ -261,12 +290,13 @@ s-m-r-t change named next to it ships, or is marked as staying.
 | File | Why it is here | Removed by |
 | --- | --- | --- |
 | `src/lib/server/smrt.ts` | One call, `createSmrtSvelteKitRuntime()`; hooks, pages, mounted routes, and generated `/api/*` routes import its `runtime` | Stays: the module the framework looks for, and where runtime options go |
-| `src/hooks.server.ts` | Re-exports the runtime's `handle`; `init` also starts the provider-settings resolver | Not filed: revisit with happyvertical/smrt#3378 |
+| `src/hooks.server.ts` | Re-exports the runtime's `handle`; `init` also starts the settings mount, and the support module is imported before it | Not filed: revisit with happyvertical/smrt#3378 |
 | `src/app.d.ts` | Types `App.Locals` as the runtime's locals | Not filed: a two-line file; revisit with happyvertical/smrt#3378 |
-| `src/routes/+layout.server.ts` | Mounts `createSessionLayoutLoad()` | happyvertical/smrt#3378 (`smrt add`, mount by default) |
+| `src/routes/+layout.server.ts` | Mounts `createSessionLayoutLoad()`, the request language and the Help link | happyvertical/smrt#3378 (`smrt add`, mount by default) |
 | `src/routes/setup/+page.svelte`, `+page.server.ts` | Mounts the owner-setup form and action | Same as above |
 | `src/routes/settings/+page.svelte`, `+page.server.ts` | Mounts `ShellSettingsPage` and the panels of the settings recipes, with their REST clients | Same as above |
-| `src/lib/server/settings.ts`, `src/routes/api/settings/[...path]/+server.ts` | What the `languages.settings` and `inference.settings` recipes ask a host for: catalogs, permission slugs, the permission check, the secret store, request language, REST mount and origin check | Not filed (happyvertical/smrt#6018): one framework mount for recipe settings surfaces |
+| `src/lib/server/settings.ts`, `src/routes/api/settings/[...path]/+server.ts` | Names the settings recipe surfaces and their catalogs for `createRecipeSurfaceMount`, and mounts its REST handler | Same as above; `/mcp` parity is not filed (happyvertical/smrt#6018): the mount needs MCP tools that bind the caller per call |
+| `src/lib/server/support.ts`, `src/routes/api/support/[...path]/+server.ts`, `src/routes/help/+page.svelte`, the support part of `src/routes/mcp/+server.ts` | Support's permission check and identity, REST mount with its origin check, the Help page and the read tools | Not filed (happyvertical/smrt#6019): a mount for support like the settings one |
 | `src/routes/api/_runtime/health/+server.ts`, `diagnostics/+server.ts` | Mount the health and diagnostics handlers | Same as above |
 | `src/routes/.well-known/oauth-protected-resource/mcp/+server.ts` | RFC 9728 metadata for hosted bearer challenges; 404 in the local profile | Not filed: only a hosted profile uses it; revisit with happyvertical/smrt#3378 |
 | `src/lib/features.ts`, `smrt.config.ts` (`modelPackages`) | The Notes switch, the cookbook file check and the model-package list read from `package.json` | The package list: not filed (smrt-start#4); `consumer.packages` from the dependencies a cookbook adds, or written by `apply` |

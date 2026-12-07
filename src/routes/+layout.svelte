@@ -33,6 +33,14 @@ const nav: ShellNavItem[] = [
   },
 ];
 
+// Without a cookbook: Notes comes and goes, and Help needs configured support.
+const shellNav = $derived<ShellNavItem[]>([
+  ...(data.notes ? nav : nav.slice(1)),
+  ...(data.help
+    ? [{ href: '/help', label: 'Help', description: 'Support requests' }]
+    : []),
+]);
+
 const transport = createAssistantHttpTransport({ endpoint: '/api/assistant' });
 
 // Browser agents (WebMCP) get the generated read-only tools while the owner is
@@ -96,7 +104,7 @@ async function saveEdits(next: Cookbook) {
 {:else}
   <AppShell
     title="smrt starter"
-    nav={data.notes ? nav : nav.slice(1)}
+    nav={shellNav}
     currentHref={page.url.pathname}
     settingsHref="/settings"
     {webmcp}

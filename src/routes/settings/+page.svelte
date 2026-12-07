@@ -17,13 +17,15 @@ let { data }: PageProps = $props();
 const basePath = '/api/settings';
 const language: LanguageSwitchHost = {
   call: createOperationRestClient(LANGUAGE_SWITCH_OPERATIONS, { basePath }),
-  can: (operation) => data.allowed.language.includes(operation),
+  can: (operation) =>
+    data.allowed['languages.settings']?.includes(operation) === true,
   // The layout loads the messages of the chosen language.
   onchange: () => invalidateAll(),
 };
 const inference: InferenceProviderHost = {
   call: createOperationRestClient(INFERENCE_SETTINGS_OPERATIONS, { basePath }),
-  can: (operation) => data.allowed.inference.includes(operation),
+  can: (operation) =>
+    data.allowed['inference.settings']?.includes(operation) === true,
 };
 const hosts: Record<string, object> = {
   'languages.settings': language,
@@ -36,12 +38,14 @@ const hosts: Record<string, object> = {
 </svelte:head>
 
 <!-- Appearance, account, and layout; preferences persist through the shell storageKey. -->
-<ShellSettingsPage onSignOut={signOut} />
-
-<!-- The settings panels of the cookbook's recipes; none without a cookbook. -->
-{#if data.cookbookApp && data.session.authenticated}
-  <CookbookSettingsPanels
-    panelProps={(panel) =>
-      hosts[panel.recipeId] ? { host: hosts[panel.recipeId] } : null}
-  />
-{/if}
+<ShellSettingsPage onSignOut={signOut}>
+  {#snippet panels()}
+    <!-- The settings panels of the cookbook's recipes; none without a cookbook. -->
+    {#if data.cookbookApp && data.session.authenticated}
+      <CookbookSettingsPanels
+        panelProps={(panel) =>
+          hosts[panel.recipeId] ? { host: hosts[panel.recipeId] } : null}
+      />
+    {/if}
+  {/snippet}
+</ShellSettingsPage>

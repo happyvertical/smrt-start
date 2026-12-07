@@ -61,6 +61,17 @@ describe('deployment declaration (x-happyvertical)', () => {
     );
   });
 
+  it('passes the secret and support variables by name only', () => {
+    for (const name of [
+      'SMRT_SECRET_MASTER_KEY',
+      'WORK_SUPPORT_URL',
+      'WORK_SUPPORT_PRODUCT_KEY',
+      'WORK_SUPPORT_SECRET',
+    ]) {
+      expect(compose, name).toContain(`\n  ${name}: \${${name}:-}\n`);
+    }
+  });
+
   it('keeps the local profile free of container glue', () => {
     expect(config).not.toMatch(/runtime\s*:/);
     expect(dockerfile).toContain('ENV SMRT_RUNTIME_PROFILE=self-hosted');
