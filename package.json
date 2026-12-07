@@ -36,6 +36,7 @@
     "@happyvertical/smrt-inference": "0.77.1",
     "@happyvertical/smrt-languages": "0.77.1",
     "@happyvertical/smrt-preferences": "0.77.1",
+    "@happyvertical/smrt-product-kit": "0.77.1",
     "@happyvertical/smrt-profiles": "0.77.1",
     "@happyvertical/smrt-secrets": "0.77.1",
     "@happyvertical/smrt-svelte": "0.77.1",
