@@ -83,6 +83,7 @@ async function saveEdits(next: Cookbook) {
     currentHref={page.url.pathname}
     settingsHref="/settings"
     {webmcp}
+    i18n={data.i18n}
     runtimeDiagnostics={data.session.authenticated}
     user={data.session.user}
     onSignOut={signOut}

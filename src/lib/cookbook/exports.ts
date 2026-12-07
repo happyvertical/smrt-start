@@ -14,6 +14,8 @@ const modules: Record<string, () => Promise<Record<string, unknown>>> = {
   '@happyvertical/smrt-svelte': () => import('@happyvertical/smrt-svelte'),
   '@happyvertical/smrt-svelte/notifications': () =>
     import('@happyvertical/smrt-svelte/notifications'),
+  '@happyvertical/smrt-svelte/recipe-settings': () =>
+    import('@happyvertical/smrt-svelte/recipe-settings'),
   '@happyvertical/smrt-chat/svelte': () =>
     import('@happyvertical/smrt-chat/svelte'),
   '@happyvertical/smrt-users/svelte': () =>

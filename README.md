@@ -173,6 +173,15 @@ the project root. Nothing else changes, and this app does the rest:
   the shell. A bundled app imports them from a fixed map,
   `src/lib/cookbook/exports.ts`; add a line there when an applied package's
   recipes ship Svelte exports from a module it does not list.
+- **Language and AI provider settings.** A cookbook naming `languages.settings`
+  or `inference.settings` adds those panels to `/settings` and serves their REST
+  operations under `/api/settings/` (`src/lib/server/settings.ts`). The panels
+  also register WebMCP tools, with a confirmation for writes; the remote `/mcp`
+  route does not carry these operations, and there are no CLI commands for them.
+  The local profile keeps its own secrets master key. A deployed profile needs
+  `SMRT_SECRET_MASTER_KEY`, which `compose.yaml` does not pass through; without
+  it provider settings answer unavailable. People choose from the named vendors
+  only, until you list other base URLs in `ALLOWED_BASE_URLS`.
 - **Demo data.** Nothing is seeded. `demoSeed` in a recipe describes fixtures for
   browser demos, not records, and has no server-side contract yet.
 
@@ -252,11 +261,12 @@ s-m-r-t change named next to it ships, or is marked as staying.
 | File | Why it is here | Removed by |
 | --- | --- | --- |
 | `src/lib/server/smrt.ts` | One call, `createSmrtSvelteKitRuntime()`; hooks, pages, mounted routes, and generated `/api/*` routes import its `runtime` | Stays: the module the framework looks for, and where runtime options go |
-| `src/hooks.server.ts` | Re-exports the runtime's `handle` / `init` | Not filed: a two-line file; revisit with happyvertical/smrt#3378 |
+| `src/hooks.server.ts` | Re-exports the runtime's `handle`; `init` also starts the provider-settings resolver | Not filed: revisit with happyvertical/smrt#3378 |
 | `src/app.d.ts` | Types `App.Locals` as the runtime's locals | Not filed: a two-line file; revisit with happyvertical/smrt#3378 |
 | `src/routes/+layout.server.ts` | Mounts `createSessionLayoutLoad()` | happyvertical/smrt#3378 (`smrt add`, mount by default) |
 | `src/routes/setup/+page.svelte`, `+page.server.ts` | Mounts the owner-setup form and action | Same as above |
-| `src/routes/settings/+page.svelte` | Mounts `ShellSettingsPage` | Same as above |
+| `src/routes/settings/+page.svelte`, `+page.server.ts` | Mounts `ShellSettingsPage` and the panels of the settings recipes, with their REST clients | Same as above |
+| `src/lib/server/settings.ts`, `src/routes/api/settings/[...path]/+server.ts` | What the `languages.settings` and `inference.settings` recipes ask a host for: catalogs, permission slugs, the permission check, the secret store, request language, REST mount and origin check | Not filed (happyvertical/smrt#6018): one framework mount for recipe settings surfaces |
 | `src/routes/api/_runtime/health/+server.ts`, `diagnostics/+server.ts` | Mount the health and diagnostics handlers | Same as above |
 | `src/routes/.well-known/oauth-protected-resource/mcp/+server.ts` | RFC 9728 metadata for hosted bearer challenges; 404 in the local profile | Not filed: only a hosted profile uses it; revisit with happyvertical/smrt#3378 |
 | `src/lib/features.ts`, `smrt.config.ts` (`modelPackages`) | The Notes switch, the cookbook file check and the model-package list read from `package.json` | The package list: not filed (smrt-start#4); `consumer.packages` from the dependencies a cookbook adds, or written by `apply` |
