@@ -61,14 +61,29 @@ describe('deployment declaration (x-happyvertical)', () => {
     );
   });
 
-  it('passes the secret and support variables by name only', () => {
+  it('passes the master key to every service, by name only', () => {
+    expect(compose).toContain(
+      '\n  SMRT_SECRET_MASTER_KEY: ${SMRT_SECRET_MASTER_KEY:-}\n',
+    );
+  });
+
+  it('passes the support variables to the web service only, by name only', () => {
+    const web = service('web');
     for (const name of [
-      'SMRT_SECRET_MASTER_KEY',
       'WORK_SUPPORT_URL',
       'WORK_SUPPORT_PRODUCT_KEY',
       'WORK_SUPPORT_SECRET',
     ]) {
-      expect(compose, name).toContain(`\n  ${name}: \${${name}:-}\n`);
+      expect(web, name).toContain(`\n      ${name}: \${${name}:-}\n`);
+    }
+    expect(web).toContain('BODY_SIZE_LIMIT: ${BODY_SIZE_LIMIT:-512K}');
+    // Once each in the whole file, so neither the shared block nor another
+    // service carries them.
+    for (const name of ['WORK_SUPPORT_SECRET', 'BODY_SIZE_LIMIT']) {
+      expect(compose.split(`  ${name}:`), name).toHaveLength(2);
+    }
+    for (const name of ['worker', 'schedule-worker', 'migrate']) {
+      expect(service(name), name).not.toMatch(/WORK_SUPPORT_|BODY_SIZE_LIMIT/);
     }
   });
 
