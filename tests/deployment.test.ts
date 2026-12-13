@@ -76,14 +76,17 @@ describe('deployment declaration (x-happyvertical)', () => {
     ]) {
       expect(web, name).toContain(`\n      ${name}: \${${name}:-}\n`);
     }
+    expect(web).toContain('ORIGIN: ${ORIGIN:-http://localhost:3000}');
     expect(web).toContain('BODY_SIZE_LIMIT: ${BODY_SIZE_LIMIT:-512K}');
     // Once each in the whole file, so neither the shared block nor another
     // service carries them.
-    for (const name of ['WORK_SUPPORT_SECRET', 'BODY_SIZE_LIMIT']) {
+    for (const name of ['ORIGIN', 'WORK_SUPPORT_SECRET', 'BODY_SIZE_LIMIT']) {
       expect(compose.split(`  ${name}:`), name).toHaveLength(2);
     }
     for (const name of ['worker', 'schedule-worker', 'migrate']) {
-      expect(service(name), name).not.toMatch(/WORK_SUPPORT_|BODY_SIZE_LIMIT/);
+      expect(service(name), name).not.toMatch(
+        /ORIGIN|WORK_SUPPORT_|BODY_SIZE_LIMIT/,
+      );
     }
   });
 
