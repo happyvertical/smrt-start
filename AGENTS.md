@@ -26,9 +26,11 @@ current in the same change that adds or removes such a file.
   generated `/api/*` routes resolve collections per request with
   `runtime.getCollection()`; never keep the result.
 - `src/routes/` — pages and mounted framework routes (`/setup`, `/settings`,
-  `/api/assistant/[...path]`, `/mcp`, `/api/_runtime/*`). `/mcp` and its
-  metadata route take `runtime` and nothing else; local tokens come from
-  `smrt app token`.
+  `/api/assistant/[...path]`, `/mcp`, `/api/_runtime/*`). The `/mcp`
+  metadata route takes `runtime` and nothing else. `/mcp` is read-only
+  (`effects: ['read']`) and also takes the models it exposes and the support
+  kit's tools with their scopes (`notes.read`, `support.read`); local tokens
+  come from `smrt app token`.
 - `src/lib/features.ts` — what this checkout is composed of: whether
   `smrt.cookbook.json` exists, whether the Notes example is on (`NOTES`), and
   the model packages `smrt.config.ts` hands the build. The build configs and

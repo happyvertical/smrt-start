@@ -6,7 +6,7 @@ import {
   createRestSource,
   type RestCollection,
   type RowFilter,
-} from '$lib/rest-source';
+} from '#lib/rest-source.js';
 
 /** The part of a generated `@smrt/web` collection definition the entry page reads. */
 export interface EntryDefinition

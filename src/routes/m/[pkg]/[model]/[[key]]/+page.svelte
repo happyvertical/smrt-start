@@ -1,7 +1,7 @@
 <script lang="ts">
 import { RecipeScreens } from '@happyvertical/smrt-svelte/screens';
 import { collectionDefinitions } from '@smrt/web';
-import { entryRecords } from '$lib/cookbook/records';
+import { entryRecords } from '#lib/cookbook/records.js';
 import type { PageProps } from './$types';
 
 let { data }: PageProps = $props();

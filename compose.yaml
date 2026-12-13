@@ -25,6 +25,9 @@ x-runtime-environment: &runtime-environment
   PORT: "3000"
   SMRT_WORKER_CONCURRENCY: "4"
   ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  # Names only: values come from your environment or the ignored `.env`. Empty
+  # means unset. Without the master key, provider settings are unavailable.
+  SMRT_SECRET_MASTER_KEY: ${SMRT_SECRET_MASTER_KEY:-}
 
 # Deployment declaration (contract version 1, see the s-m-r-t deployment
 # guide). Compose ignores `x-` keys, so this file runs as it always would. A
@@ -45,7 +48,17 @@ x-happyvertical:
 services:
   web:
     build: .
-    environment: *runtime-environment
+    environment:
+      <<: *runtime-environment
+      # Local Compose stand-in: set ORIGIN=https://<public-host> for HTTPS deployments.
+      ORIGIN: ${ORIGIN:-http://localhost:3000}
+      # Web only: the workers and the migration never get the support secret.
+      # Names only; support is on only when all three WORK_SUPPORT_* are set,
+      # and screenshots then need BODY_SIZE_LIMIT=15M.
+      WORK_SUPPORT_URL: ${WORK_SUPPORT_URL:-}
+      WORK_SUPPORT_PRODUCT_KEY: ${WORK_SUPPORT_PRODUCT_KEY:-}
+      WORK_SUPPORT_SECRET: ${WORK_SUPPORT_SECRET:-}
+      BODY_SIZE_LIMIT: ${BODY_SIZE_LIMIT:-512K}
     entrypoint: ["docker-entrypoint.sh"]
     command: node build
     ports:

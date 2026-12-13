@@ -9,13 +9,14 @@ import {
   PERSONALIZE_OVERVIEW_PERMISSION,
   PERSONALIZE_SHELL_PERMISSION,
 } from '@happyvertical/smrt-preferences';
+import { buildCookbookShell } from '@happyvertical/smrt-svelte/cookbook/server';
 import {
   resetTenancy,
   setupTestTenancy,
   withTenant,
 } from '@happyvertical/smrt-tenancy';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
+import { resolveExport } from '../src/lib/cookbook/exports';
 import {
   COOKBOOK_FILE,
   hasCookbookFile,
@@ -97,8 +98,29 @@ describe('cookbook intake: the shell comes from smrt.cookbook.json', () => {
     expect(app?.cookbook.name).toBe('Accounts');
     expect(app?.catalog.recipes.map((r) => r.id).sort()).toEqual([
       'chat.rooms',
+      'inference.settings',
+      'languages.settings',
       'users.roles-and-permissions',
     ]);
+  });
+
+  it('resolves the panel of each settings recipe', async () => {
+    const app = await loadCookbook({ signedIn: false, ...source });
+    const { settingsPanels } = buildCookbookShell(
+      app as NonNullable<typeof app>,
+    );
+    const panels = settingsPanels.filter((panel) =>
+      panel.recipeId.endsWith('.settings'),
+    );
+    expect(panels.map((panel) => panel.recipeId).sort()).toEqual([
+      'inference.settings',
+      'languages.settings',
+    ]);
+    // A module missing from exports.ts would drop its panel silently.
+    for (const panel of panels) {
+      const [specifier, name] = panel.export.split('#');
+      expect(await resolveExport(specifier, name)).toBeTypeOf('function');
+    }
   });
 
   it('is null for a project without a cookbook', async () => {

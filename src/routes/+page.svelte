@@ -2,9 +2,8 @@
 import { Form, FormGroup, Input, Textarea } from '@happyvertical/smrt-ui/forms';
 import { EmptyState } from '@happyvertical/smrt-ui/layout';
 import { Button, Card } from '@happyvertical/smrt-ui/ui';
-import type { SubmitFunction } from '@sveltejs/kit';
 import { fromAction } from 'svelte/attachments';
-import { enhance } from '$app/forms';
+import { enhance, type SubmitFunction } from '$app/forms';
 import { invalidate } from '$app/navigation';
 import type { PageProps } from './$types';
 

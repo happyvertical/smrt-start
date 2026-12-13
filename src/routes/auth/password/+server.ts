@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 
-import { passwordAuth } from '$lib/server/password-auth';
+import { passwordAuth } from '#lib/server/password-auth.js';
 import type { RequestHandler } from './$types';
 
 // Live only while password sign-in is the selected provider, so choosing

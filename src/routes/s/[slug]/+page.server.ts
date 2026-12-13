@@ -1,6 +1,6 @@
 import { error, redirect } from '@sveltejs/kit';
 
-import { hasCookbookFile } from '$lib/features';
+import { hasCookbookFile } from '#lib/features.js';
 import type { PageServerLoad } from './$types';
 
 /** A section of the cookbook's navigation; the page itself is client-rendered. */

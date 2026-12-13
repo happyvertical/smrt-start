@@ -1,9 +1,9 @@
 import { fail, redirect } from '@sveltejs/kit';
 
-import { notesEnabled } from '$lib/features';
-import type { Note } from '$lib/models/Note';
-import { homePath } from '$lib/server/cookbook';
-import { runtime } from '$lib/server/smrt';
+import { notesEnabled } from '#lib/features.js';
+import type { Note } from '#lib/models/Note.js';
+import { homePath } from '#lib/server/cookbook.js';
+import { runtime } from '#lib/server/smrt.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ depends, locals, parent }) => {

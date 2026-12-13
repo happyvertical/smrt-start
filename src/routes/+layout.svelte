@@ -12,9 +12,9 @@ import {
 import type { Cookbook } from '@happyvertical/smrt-types';
 import { webMcpToolDefinitions } from '@happyvertical/smrt-virt-web';
 import type { ComponentProps } from 'svelte';
+import { resolveExport } from '#lib/cookbook/exports.js';
+import { signOut } from '#lib/sign-out.js';
 import { page } from '$app/state';
-import { resolveExport } from '$lib/cookbook/exports';
-import { signOut } from '$lib/sign-out';
 import type { LayoutProps } from './$types';
 
 type DockRegistry = Parameters<
@@ -32,6 +32,14 @@ const nav: ShellNavItem[] = [
     description: 'Appearance, account and layout',
   },
 ];
+
+// Without a cookbook: Notes comes and goes, and Help needs configured support.
+const shellNav = $derived<ShellNavItem[]>([
+  ...(data.notes ? nav : nav.slice(1)),
+  ...(data.help
+    ? [{ href: '/help', label: 'Help', description: 'Support requests' }]
+    : []),
+]);
 
 const transport = createAssistantHttpTransport({ endpoint: '/api/assistant' });
 
@@ -79,11 +87,14 @@ async function saveEdits(next: Cookbook) {
     catalog={data.cookbookApp.catalog}
     {resolveExport}
     href={withoutTrailingSlash}
-    title="smrt starter"
+    title={data.cookbookApp.cookbook.name ?? 'smrt starter'}
     currentHref={page.url.pathname}
     settingsHref="/settings"
     {webmcp}
+    i18n={data.i18n}
     runtimeDiagnostics={data.session.authenticated}
+    user={data.session.user}
+    onSignOut={signOut}
     layoutEditing={data.session.authenticated}
     oncookbookchange={data.session.authenticated ? saveEdits : undefined}
     {dock}
@@ -93,7 +104,7 @@ async function saveEdits(next: Cookbook) {
 {:else}
   <AppShell
     title="smrt starter"
-    nav={data.notes ? nav : nav.slice(1)}
+    nav={shellNav}
     currentHref={page.url.pathname}
     settingsHref="/settings"
     {webmcp}
