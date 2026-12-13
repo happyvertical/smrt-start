@@ -229,7 +229,7 @@ and review any license prompts themselves; the app does not accept licenses
 automatically. GitHub credentials do not resolve this host prerequisite.
 
 Alternatively, use the supported local `--template <path>` option with an
-anonymous public archive. Review the [pinned source revision](https://github.com/happyvertical/smrt-start/commit/0a012d51acbd8df2eb95a1f18a023daf1c13b323)
+anonymous public archive. Review the [pinned source revision](https://github.com/happyvertical/smrt-start/commit/f7a74f61c9a17e9d14d7b86b5b9864cc08fd2e17)
 and inspect the extracted template before applying it. This example uses that
 full commit ID instead of a moving branch (replace `cookbook.json` and
 `my-app` with your cookbook and a new destination):
@@ -237,7 +237,7 @@ full commit ID instead of a moving branch (replace `cookbook.json` and
 ```bash
 (
   set -e
-  revision=0a012d51acbd8df2eb95a1f18a023daf1c13b323
+  revision=f7a74f61c9a17e9d14d7b86b5b9864cc08fd2e17
   template_dir=$(mktemp -d)
   curl -q --fail --location "https://codeload.github.com/happyvertical/smrt-start/tar.gz/$revision" --output "$template_dir/source.tar.gz"
   shasum -a 256 "$template_dir/source.tar.gz"
