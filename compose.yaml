@@ -50,6 +50,7 @@ services:
     build: .
     environment:
       <<: *runtime-environment
+      # Local Compose stand-in: set ORIGIN=https://<public-host> for HTTPS deployments.
       ORIGIN: ${ORIGIN:-http://localhost:3000}
       # Web only: the workers and the migration never get the support secret.
       # Names only; support is on only when all three WORK_SUPPORT_* are set,

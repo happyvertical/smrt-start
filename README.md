@@ -58,6 +58,7 @@ stand-ins. Each is fine for trying the app out and wrong for anything real:
 | Asset store | A directory on the `assets` volume (`SMRT_ASSETS_PROVIDER=local-files`, `SMRT_ASSETS_DIR`) | `s3-compatible` with `SMRT_ASSETS_READINESS_MODULE` |
 | Secret store | The process environment (`SMRT_SECRETS_PROVIDER=environment`; list required names in `SMRT_SECRETS_REQUIRED`) | `external` with `SMRT_SECRETS_READINESS_MODULE` |
 | PostgreSQL | The `database` service, password `smrt-start-stand-in` | A managed database: set `DATABASE_URL`, drop the service |
+| Public URL | `http://localhost:3000` (`ORIGIN` in `compose.yaml`) | Setting `ORIGIN=https://<public-host>` before serving over HTTPS or behind a proxy |
 
 Put overrides in an ignored `.env` file; Compose reads it. The stand-in owner is
 created once and is not changed by later runs: when you switch the sign-in
