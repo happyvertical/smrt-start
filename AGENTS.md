@@ -2,10 +2,25 @@
 
 A forkable s-m-r-t application: one owner, local SQLite, a Notes model, an
 in-app assistant, WebMCP for browser agents, and a read-only remote MCP
-endpoint. It is also the proving ground for s-m-r-t's consumer surface
-(happyvertical/smrt#3367), and the public, canonical app template:
-`smrt cookbook apply` copies this repository by default, so every change here
-ships to new apps.
+endpoint. This legacy starter is a working reference for s-m-r-t's consumer
+surface (happyvertical/smrt#3367). `smrt cookbook apply` defaults to the CLI's
+bundled SvelteKit template (`bundled:sveltekit`). It uses this repository only
+when explicitly selected with `--template`.
+
+## App work
+
+Use the planner to choose recipes and the
+[released Cookbook apply guide](https://github.com/happyvertical/smrt/blob/v0.79.0/packages/cli/agents/cookbook-apply.md)
+to scaffold a new project. For an existing app, start from its own layout,
+navigation, routes, and permissions. Build production features there and
+reuse the framework's existing runtime, session, and model-screen plumbing.
+The owner chooses whether the app uses Runtime Cookbook composition.
+
+For a fork moving off this starter's file-driven shell, follow the README's
+[app ownership steps](README.md#own-the-application-shell-and-hosted-models).
+The released Vite preset supports a static `smrt({ expose: [...] })` list for
+consumed package models. The legacy shell, settings and preferences still
+read `smrt.cookbook.json`, so migrate those consumers before removing the file.
 
 ## The rule this repository exists for
 
@@ -58,9 +73,8 @@ current in the same change that adds or removes such a file.
 - Without `smrt.cookbook.json` the app is the Notes app. With it, Notes is off
   unless `NOTES` is `'keep'`; guard every Notes-only route, tool and test with
   `notesEnabled()`.
-- `smrt cookbook apply` only adds dependencies and writes `smrt.cookbook.json`.
-  Anything it would need written elsewhere is derived here from those two
-  (never hand-edit the package list in `smrt.config.ts`).
+- For this starter's Cookbook intake, derive the consumed package list from
+  dependencies and read the recipe selection from `smrt.cookbook.json`.
 - Overview and layout edits are per-person preferences stored through
   smrt-preferences; the cookbook file is the default and is never written back.
 

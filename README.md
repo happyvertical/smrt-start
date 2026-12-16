@@ -4,6 +4,14 @@ A small application to fork: one owner, local SQLite, a Notes model, an
 assistant that can read and write your notes, WebMCP tools for browser agents,
 and a read-only MCP endpoint. Built on [s-m-r-t](https://github.com/happyvertical/smrt).
 
+This is the legacy, forkable starter and a reference for a working SMRT app.
+For a new recipe-based project, use [SMRT Kitchen](https://github.com/happyvertical/smrt/tree/v0.79.0/plugins/smrt-kitchen)
+to plan a Cookbook, then run `smrt cookbook validate <file>` and
+`smrt cookbook apply <file> <dir>`. The CLI ships its own SvelteKit template
+(`bundled:sveltekit`), which works independently of this repository. See the
+[released apply guide](https://github.com/happyvertical/smrt/blob/v0.79.0/packages/cli/agents/cookbook-apply.md)
+for the supported template options.
+
 The application itself is `src/lib/models/Note.ts`, the Notes page, and the
 choices in the assistant and MCP routes. Everything else is framework wiring;
 the files that are still here only because s-m-r-t does not provide them yet
@@ -161,13 +169,14 @@ OPENAI_API_KEY=sk-…
 
 Restart `pnpm dev` after changing `smrt.config.ts`.
 
-## Start from a cookbook
+## Apply a Cookbook with this legacy starter
 
-`smrt cookbook apply <cookbook.json> <dir>` creates a new app from this
-template, its default (`--template <path|github:owner/repo[#ref]>` picks
-another). Apply adds the packages the cookbook's recipes need to
-`dependencies` and writes the cookbook, verbatim, to `smrt.cookbook.json` at
-the project root. Nothing else changes, and this app does the rest:
+To use this checkout as the base, pass
+`smrt cookbook apply <cookbook.json> <dir> --template <path-to-smrt-start>`.
+You can also pass a pinned `github:happyvertical/smrt-start#<ref>` source.
+Apply adds the packages needed by the Cookbook to `dependencies` and writes
+`smrt.cookbook.json` at the project root. For new projects, a released CLI also
+aligns SMRT dependency pins to its own version.
 
 - **Shell.** With a `smrt.cookbook.json`, the app renders through
   `CookbookApp` (`src/routes/+layout.svelte`): the navigation sections, the
@@ -216,13 +225,40 @@ the project root. Nothing else changes, and this app does the rest:
 - **Demo data.** Nothing is seeded. `demoSeed` in a recipe describes fixtures for
   browser demos, not records, and has no server-side contract yet.
 
-Try it without publishing anything: `smrt cookbook validate` and `--dry-run`
-print what apply would do, then `pnpm install`, `pnpm app:setup`,
-`pnpm app:doctor` and `pnpm test` run as usual.
+Run `smrt cookbook validate <file>`, then add `--dry-run` to the apply command
+to inspect the plan. After applying, run `pnpm install`, `pnpm app:setup`,
+`pnpm app:doctor` and `pnpm test` in the resulting project.
+
+## Own the application shell and hosted models
+
+A Cookbook is useful in the planner and as a starting point for a project.
+Build production features in the app's own SvelteKit layout, navigation and
+routes. Reuse its framework runtime, signed session, permission checks, and
+model-driven screens. Runtime Cookbook is an owner opt-in for apps that want
+live recipe composition. In this legacy starter, adding `smrt.cookbook.json`
+selects the file-driven shell described above.
+
+For an existing fork on this checkout's SMRT 0.78.9 pins, move the shell and
+routes into app code before removing the file. In `vite.config.ts`, set the
+existing `smrt()` preset's `expose` option to the explicit list of consumed
+package models the app already hosts over REST, using `@scope/package:Model`
+refs. The preset still honors each model's API restrictions. Preserve consumed
+packages and applied policies, make the Notes and settings choices explicit,
+and preserve existing preference IDs and scopes where users already saved
+customizations. Rebuild from a clean tree and verify generated API routes,
+direct links, permissions and preference save/reset with the file absent.
+
+Deleting the file on its own restores the default Notes behavior, disables
+the legacy recipe routes and preference endpoint, and stops implicit REST
+hosting for consumed package models. The opt-in
+[runtime exposure gate](https://github.com/happyvertical/smrt/blob/v0.78.9/packages/core/agents/runtime-exposure.md)
+is a separate integration for filtering live access to the models an app has
+declared at build time. Use bundled-host migration instructions only after
+confirming the installed CLI release and the project's scaffold support them.
 
 ### macOS: Git/Xcode setup blocks template fetching
 
-If fetching a `github:` template reports an unaccepted Xcode license or
+If fetching an explicit `github:` template reports an unaccepted Xcode license or
 missing command-line tools, Git needs host setup. The operator should follow
 [Apple's command-line tools guidance](https://developer.apple.com/xcode/resources/)
 and review any license prompts themselves; the app does not accept licenses
