@@ -4,19 +4,15 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vite';
 
-import { notesEnabled } from './src/lib/features.ts';
-
 export default defineConfig({
   plugins: [
     sveltekit({ adapter: adapter(), preprocess: vitePreprocess() }),
     smrt({
       objectsDir: 'src/lib/models',
-      // The Notes example is built only while `notesEnabled()` (see features.ts).
-      exclude: [
-        '**/*.test.ts',
-        '**/*.spec.ts',
-        ...(notesEnabled() ? [] : ['**/Note.ts']),
-      ],
+      // The app hosts its local models only. An explicit list disables the
+      // preset's implicit exposure of package models from a Cookbook.
+      expose: [],
+      exclude: ['**/*.test.ts', '**/*.spec.ts'],
     }),
   ],
 });

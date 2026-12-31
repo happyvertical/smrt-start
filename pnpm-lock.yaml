@@ -26,12 +26,6 @@ importers:
       '@happyvertical/smrt-inference':
         specifier: 0.78.9
         version: 0.78.9(@happyvertical/speech@0.123.0)(svelte@5.57.1)(typescript@6.0.3)(ws@8.22.0)(zod@4.6.5)
-      '@happyvertical/smrt-languages':
-        specifier: 0.78.9
-        version: 0.78.9(@happyvertical/speech@0.123.0)(svelte@5.57.1)(ws@8.22.0)(zod@4.6.5)
-      '@happyvertical/smrt-preferences':
-        specifier: 0.78.9
-        version: 0.78.9(@happyvertical/encryption@0.123.0(@types/node@24.19.1)(typescript@6.0.3))(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@sveltejs/kit@3.4.1(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.1)(vite@8.3.3(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(svelte@5.57.1)(typescript@6.0.3)(vite@8.3.3(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(@types/node@24.19.1)(debug@4.4.3)(jimp@1.6.1)(sharp@0.35.5(@types/node@24.19.1))(svelte@5.57.1)(typescript@6.0.3)(ws@8.22.0)(zod@4.6.5)
       '@happyvertical/smrt-product-kit':
         specifier: 0.78.9
         version: 0.78.9(@happyvertical/speech@0.123.0)(svelte@5.57.1)(ws@8.22.0)(zod@4.6.5)
@@ -47,9 +41,6 @@ importers:
       '@happyvertical/smrt-tenancy':
         specifier: 0.78.9
         version: 0.78.9(@happyvertical/speech@0.123.0)(svelte@5.57.1)(ws@8.22.0)(zod@4.6.5)
-      '@happyvertical/smrt-types':
-        specifier: 0.78.9
-        version: 0.78.9
       '@happyvertical/smrt-ui':
         specifier: 0.78.9
         version: 0.78.9(@happyvertical/speech@0.123.0)(svelte@5.57.1)
@@ -859,9 +850,6 @@ packages:
         optional: true
       vite:
         optional: true
-
-  '@happyvertical/smrt-preferences@0.78.9':
-    resolution: {integrity: sha512-CVltL1+IqqfaUYZRNiAXwmFqH6qLIi8jwfa9/UVNoiRY10enlHNsu/lb4Kv9sHvI17JY/yngB1pI8Hdro/+ABQ==}
 
   '@happyvertical/smrt-product-kit@0.78.9':
     resolution: {integrity: sha512-rauPxx6c5kiGmeG8TxnzLv9wxopFGSCdiBfS0Zxv/pv6rotFYwGNQVB0jEbJKe7v7t/Vn+psQZxbB16MOhH+3A==}
@@ -5600,49 +5588,6 @@ snapshots:
     transitivePeerDependencies:
       - '@happyvertical/speech'
       - pdfjs-dist
-
-  '@happyvertical/smrt-preferences@0.78.9(@happyvertical/encryption@0.123.0(@types/node@24.19.1)(typescript@6.0.3))(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@sveltejs/kit@3.4.1(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.1)(vite@8.3.3(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(svelte@5.57.1)(typescript@6.0.3)(vite@8.3.3(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(@types/node@24.19.1)(debug@4.4.3)(jimp@1.6.1)(sharp@0.35.5(@types/node@24.19.1))(svelte@5.57.1)(typescript@6.0.3)(ws@8.22.0)(zod@4.6.5)':
-    dependencies:
-      '@happyvertical/smrt-core': 0.78.9(ws@8.22.0)(zod@4.6.5)
-      '@happyvertical/smrt-inference': 0.78.9(@happyvertical/speech@0.123.0)(svelte@5.57.1)(typescript@6.0.3)(ws@8.22.0)(zod@4.6.5)
-      '@happyvertical/smrt-svelte': 0.78.9(@happyvertical/encryption@0.123.0(@types/node@24.19.1)(typescript@6.0.3))(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@sveltejs/kit@3.4.1(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.1)(vite@8.3.3(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(svelte@5.57.1)(typescript@6.0.3)(vite@8.3.3(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(@types/node@24.19.1)(debug@4.4.3)(jimp@1.6.1)(sharp@0.35.5(@types/node@24.19.1))(svelte@5.57.1)(typescript@6.0.3)(ws@8.22.0)(zod@4.6.5)
-      '@happyvertical/smrt-tenancy': 0.78.9(@happyvertical/speech@0.123.0)(svelte@5.57.1)(ws@8.22.0)(zod@4.6.5)
-      '@happyvertical/smrt-users': 0.78.9(@happyvertical/speech@0.123.0)(svelte@5.57.1)(typescript@6.0.3)(ws@8.22.0)(zod@4.6.5)
-      '@happyvertical/sql': 0.123.0
-    transitivePeerDependencies:
-      - '@aws-sdk/client-sqs'
-      - '@electric-sql/pglite'
-      - '@google-cloud/tasks'
-      - '@happyvertical/encryption'
-      - '@happyvertical/files'
-      - '@happyvertical/speech'
-      - '@huggingface/transformers'
-      - '@mlc-ai/web-llm'
-      - '@modelcontextprotocol/sdk'
-      - '@remotion/whisper-web'
-      - '@russellthehippo/honker-node'
-      - '@sentry/node'
-      - '@sqliteai/sqlite-vector'
-      - '@sveltejs/kit'
-      - '@types/node'
-      - '@xenova/transformers'
-      - bitgpu
-      - bufferutil
-      - bull
-      - bullmq
-      - chrono-node
-      - debug
-      - encoding
-      - jimp
-      - pdfjs-dist
-      - pg-native
-      - sharp
-      - supports-color
-      - svelte
-      - typescript
-      - utf-8-validate
-      - ws
-      - zod
 
   '@happyvertical/smrt-product-kit@0.78.9(@happyvertical/speech@0.123.0)(svelte@5.57.1)(ws@8.22.0)(zod@4.6.5)':
     dependencies:

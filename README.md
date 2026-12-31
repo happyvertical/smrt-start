@@ -4,7 +4,7 @@ A small application to fork: one owner, local SQLite, a Notes model, an
 assistant that can read and write your notes, WebMCP tools for browser agents,
 and a read-only MCP endpoint. Built on [s-m-r-t](https://github.com/happyvertical/smrt).
 
-This is the legacy, forkable starter and a reference for a working SMRT app.
+Fork this repository to start from a working Notes application.
 For a new recipe-based project, use [SMRT Kitchen](https://github.com/happyvertical/smrt/tree/v0.79.0/plugins/smrt-kitchen)
 to plan a Cookbook, then run `smrt cookbook validate <file>` and
 `smrt cookbook apply <file> <dir>`. The CLI ships its own SvelteKit template
@@ -169,130 +169,28 @@ OPENAI_API_KEY=sk-…
 
 Restart `pnpm dev` after changing `smrt.config.ts`.
 
-## Apply a Cookbook with this legacy starter
-
-To use this checkout as the base, pass
-`smrt cookbook apply <cookbook.json> <dir> --template <path-to-smrt-start>`.
-You can also pass a pinned `github:happyvertical/smrt-start#<ref>` source.
-Apply adds the packages needed by the Cookbook to `dependencies` and writes
-`smrt.cookbook.json` at the project root. For new projects, a released CLI also
-aligns SMRT dependency pins to its own version.
-
-- **Shell.** With a `smrt.cookbook.json`, the app renders through
-  `CookbookApp` (`src/routes/+layout.svelte`): the navigation sections, the
-  section pages (`/s/<section>`), the layout and the theme come from the
-  cookbook. The root layout loads it with `loadCookbookApp`
-  (`src/routes/+layout.server.ts`). A model's entry in the navigation opens
-  `/m/<package>/<Model>` (a keyed entry, such as one status of a model, adds a
-  third segment), which renders `RecipeScreens` for the model's generated web
-  definition. Without a cookbook, nothing changes: the Notes app above.
-- **Packages.** `smrt.config.ts` builds `consumer.packages` from `package.json`:
-  every `@happyvertical/smrt-*` dependency that publishes a manifest. Applying
-  a cookbook adds dependencies, so its models and migrations are built and
-  applied by `pnpm app:setup` / `pnpm db:migrate` without editing the config.
-  Tooling and UI packages publish no manifest and are skipped.
-- **Notes is optional.** `NOTES` in `src/lib/features.ts` is `'auto'` (the
-  default: kept with no cookbook, dropped with one), `'keep'` or `'drop'`.
-  Dropped, `Note` is not scanned or migrated, the Notes tests are skipped, the
-  assistant has no tools, `/mcp` serves no Note tools (support tools stay, when
-  configured), and `/` opens the cookbook's first
-  section. Kept next to a cookbook, Notes stays on `/` (the shell's title
-  links there). To remove the example for good, delete `Note.ts`, the Notes
-  page and its tests.
-- **Overviews and layout are preferences.** A section page is an editable
-  overview surface (the shell's pencil toggle edits it). Edits are stored per
-  person through smrt-preferences (`_smrt_ui_preferences`, the `overview` and
-  `shell-layout` kinds), never written to the file, laid over the cookbook when
-  the page loads, and validated again on save (`src/lib/server/cookbook.ts`,
-  `POST /api/cookbook/preferences`). `?scope=tenant` stores the organization
-  default instead and needs `overviews.customize` / `shell.customize`; the
-  shell has no control for it yet.
-- **Recipe components.** Recipes can name components and loaders to place in
-  the shell. A bundled app imports them from a fixed map,
-  `src/lib/cookbook/exports.ts`; add a line there when an applied package's
-  recipes ship Svelte exports from a module it does not list.
-- **Language and AI provider settings.** A cookbook naming `languages.settings`
-  or `inference.settings` adds those panels to `/settings` and serves their REST
-  operations under `/api/settings/` (`src/lib/server/settings.ts`). The panels
-  also register WebMCP tools, with a confirmation for writes. None of these
-  operations, reads included, is on `/mcp` or has a CLI command yet: s-m-r-t's
-  mount builds its MCP tools for one already-known caller, and the `/mcp` route
-  needs them before it knows who is calling. The local profile keeps its own
-  secrets master key; a deployed profile needs `SMRT_SECRET_MASTER_KEY` (which
-  `compose.yaml` passes through), and without it provider settings answer
-  unavailable. People choose from the named vendors only, until you list other
-  base URLs in `allowedBaseUrls`.
-- **Demo data.** Nothing is seeded. `demoSeed` in a recipe describes fixtures for
-  browser demos, not records, and has no server-side contract yet.
-
-Run `smrt cookbook validate <file>`, then add `--dry-run` to the apply command
-to inspect the plan. After applying, run `pnpm install`, `pnpm app:setup`,
-`pnpm app:doctor` and `pnpm test` in the resulting project.
-
 ## Own the application shell and hosted models
 
-A Cookbook is useful in the planner and as a starting point for a project.
-Build production features in the app's own SvelteKit layout, navigation and
-routes. Reuse its framework runtime, signed session, permission checks, and
-model-driven screens. Runtime Cookbook is an owner opt-in for apps that want
-live recipe composition. In this legacy starter, adding `smrt.cookbook.json`
-selects the file-driven shell described above.
+Choose the layout, navigation, routes, permissions, and features in your app
+code. Reuse the framework runtime, signed sessions, and model-driven screens.
+This starter ignores `smrt.cookbook.json` during builds and at runtime. The
+Assistant, WebMCP tools, and read-only MCP endpoint are part of the Notes app.
+The Settings page offers shell settings, and Help appears when support is
+configured. Choose the Assistant provider in `smrt.config.ts`.
 
-For an existing fork on this checkout's SMRT 0.78.9 pins, move the shell and
-routes into app code before removing the file. In `vite.config.ts`, set the
-existing `smrt()` preset's `expose` option to the explicit list of consumed
-package models the app already hosts over REST, using `@scope/package:Model`
-refs. The preset still honors each model's API restrictions. Preserve consumed
-packages and applied policies, make the Notes and settings choices explicit,
-and preserve existing preference IDs and scopes where users already saved
-customizations. Rebuild from a clean tree and verify generated API routes,
-direct links, permissions and preference save/reset with the file absent.
+Declare the framework model packages your app uses in
+`smrt.config.ts` under `consumer.packages`. If you also want to host a
+package's models over REST, add explicit `@scope/package:Model` references
+to `expose` in `vite.config.ts`. The starter's empty list hosts only the
+app's own models. The preset honors each model's API restrictions.
 
-Deleting the file on its own restores the default Notes behavior, disables
-the legacy recipe routes and preference endpoint, and stops implicit REST
-hosting for consumed package models. The opt-in
-[runtime exposure gate](https://github.com/happyvertical/smrt/blob/v0.78.9/packages/core/agents/runtime-exposure.md)
-is a separate integration for filtering live access to the models an app has
-declared at build time. Use bundled-host migration instructions only after
-confirming the installed CLI release and the project's scaffold support them.
-
-### macOS: Git/Xcode setup blocks template fetching
-
-If fetching an explicit `github:` template reports an unaccepted Xcode license or
-missing command-line tools, Git needs host setup. The operator should follow
-[Apple's command-line tools guidance](https://developer.apple.com/xcode/resources/)
-and review any license prompts themselves; the app does not accept licenses
-automatically. GitHub credentials do not resolve this host prerequisite.
-
-Alternatively, use the supported local `--template <path>` option with an
-anonymous public archive. Review the [pinned source revision](https://github.com/happyvertical/smrt-start/commit/f7a74f61c9a17e9d14d7b86b5b9864cc08fd2e17)
-and inspect the extracted template before applying it. This example uses that
-full commit ID instead of a moving branch (replace `cookbook.json` and
-`my-app` with your cookbook and a new destination):
-
-```bash
-(
-  set -e
-  revision=f7a74f61c9a17e9d14d7b86b5b9864cc08fd2e17
-  template_dir=$(mktemp -d)
-  curl -q --fail --location "https://codeload.github.com/happyvertical/smrt-start/tar.gz/$revision" --output "$template_dir/source.tar.gz"
-  shasum -a 256 "$template_dir/source.tar.gz"
-  mkdir "$template_dir/template"
-  tar -xzf "$template_dir/source.tar.gz" -C "$template_dir/template" --strip-components=1
-  printf 'Inspect the template at %s before running the next command.\n' "$template_dir/template"
-)
-```
-
-Then use the printed path in your existing SMRT CLI environment:
-
-```bash
-smrt cookbook apply cookbook.json my-app --template /printed/path/to/template
-```
-
-The commit ID selects the source revision. The printed SHA-256 is a local
-record of the downloaded bytes, not independent proof of authenticity; GitHub
-archive bytes are not guaranteed to stay identical. This download needs no
-GitHub token or Git/Xcode setup. Remove the temporary directory when finished.
+Forks using the earlier Cookbook shell should move the screens and links
+they use into app-owned routes or keep their existing shell pinned. This
+starter no longer serves `/s/*`, `/m/*`, `/api/settings/*`, or
+`/api/cookbook/preferences`. If your fork already uses those screens or
+persisted language, provider, layout, or overview settings, preserve that
+behavior in the fork before adopting this update. Run `pnpm db:migrate`
+for an existing Notes installation before restarting the app.
 
 ## Change the data model
 
@@ -328,25 +226,20 @@ s-m-r-t change named next to it ships, or is marked as staying.
 | File | Why it is here | Removed by |
 | --- | --- | --- |
 | `src/lib/server/smrt.ts` | One call, `createSmrtSvelteKitRuntime()`; hooks, pages, mounted routes, and generated `/api/*` routes import its `runtime` | Stays: the module the framework looks for, and where runtime options go |
-| `src/hooks.server.ts` | Re-exports the runtime's `handle`; `init` also starts the settings mount, and the support module is imported before it | Not filed: revisit with happyvertical/smrt#3378 |
+| `src/hooks.server.ts` | Mounts the runtime hooks and registers support permissions before startup | Not filed: revisit with happyvertical/smrt#3378 |
 | `src/app.d.ts` | Types `App.Locals` as the runtime's locals | Not filed: a two-line file; revisit with happyvertical/smrt#3378 |
-| `src/routes/+layout.server.ts` | Mounts `createSessionLayoutLoad()`, the request language and the Help link | happyvertical/smrt#3378 (`smrt add`, mount by default) |
+| `src/routes/+layout.server.ts` | Mounts `createSessionLayoutLoad()` and the Help link | happyvertical/smrt#3378 (`smrt add`, mount by default) |
 | `src/routes/setup/+page.svelte`, `+page.server.ts` | Mounts the owner-setup form and action | Same as above |
-| `src/routes/settings/+page.svelte`, `+page.server.ts` | Mounts `ShellSettingsPage` and the panels of the settings recipes, with their REST clients | Same as above |
-| `src/lib/server/settings.ts`, `src/routes/api/settings/[...path]/+server.ts` | Names the settings recipe surfaces and their catalogs for `createRecipeSurfaceMount`, and mounts its REST handler | Same as above; `/mcp` parity is not filed (happyvertical/smrt#6018): the mount needs MCP tools that bind the caller per call |
+| `src/routes/settings/+page.svelte` | Mounts `ShellSettingsPage` | Same as above |
 | `src/lib/server/support.ts`, `src/routes/api/support/[...path]/+server.ts`, `src/routes/help/+page.svelte`, the support part of `src/routes/mcp/+server.ts` | Support's permission check and identity, REST mount with its origin check, the Help page and the read tools | Not filed (happyvertical/smrt#6019): a mount for support like the settings one |
 | `src/routes/api/_runtime/health/+server.ts`, `diagnostics/+server.ts` | Mount the health and diagnostics handlers | Same as above |
 | `src/routes/.well-known/oauth-protected-resource/mcp/+server.ts` | RFC 9728 metadata for hosted bearer challenges; 404 in the local profile | Not filed: only a hosted profile uses it; revisit with happyvertical/smrt#3378 |
-| `src/lib/features.ts`, `smrt.config.ts` (`modelPackages`) | The Notes switch, the cookbook file check and the model-package list read from `package.json` | The package list: not filed (smrt-start#4); `consumer.packages` from the dependencies a cookbook adds, or written by `apply` |
 | `Dockerfile`, `compose.yaml`, `.dockerignore`, `scripts/provision-owner.mjs` | The container stack and its stand-in owner | `provision-owner.mjs` goes with happyvertical/smrt#4961; hosting is Epic F (happyvertical/happyvertical.com#498); the owner step goes when sign-in moves to a real provider |
 | `src/lib/server/password-auth.ts`, `src/routes/auth/password/+server.ts`, `src/routes/sign-in/+page.svelte` | Stand-in email and password sign-in for the container profile | Replace with your provider (see "Replace before real use") |
-| `src/lib/server/cookbook.ts`, `src/routes/api/cookbook/preferences/+server.ts` | Lays the stored overview and shell-layout preferences over `smrt.cookbook.json` and stores edits | Not filed (smrt-start#4): a smrt-preferences adapter for `CookbookApp`, so the shell persists its own edits |
-| `src/lib/cookbook/exports.ts` | The static map that resolves recipe exports to components | Not a gap: a bundler needs a static list; only the packages the app depends on can be listed |
-| `src/lib/rest-source.ts`, `src/routes/m/[pkg]/[model]/[[key]]/`, `src/routes/s/[slug]/` | The entry and section pages of the cookbook shell | Not a gap: the `smrt()` preset hosts the cookbook's package models over `/api/<collection>` and `@smrt/web` carries their definitions; these pages are the app's routes over them |
 | `package.json` `name` (`@smrt-app/start`) | Must be a scoped name; an unscoped name breaks generated registration at runtime | Stays: happyvertical/smrt#3408 makes the scoped-name rule explicit and fails early instead |
 | `vite.config.ts` (`objectsDir`) | The preset scans `src/lib/objects` by default; this app keeps models in `src/lib/models` | Not a gap: an app choice |
 | `pnpm-workspace.yaml` (`minimumReleaseAgeExclude`) | Lets pnpm install s-m-r-t releases younger than its supply-chain age window | Not a smrt gap: entries can go once the release is older than the window |
-| `vite.config.ts` (SvelteKit options), `package.json` `imports` (`#lib`), `tsconfig.json`, `src/app.html`, `vitest.config.ts`, `biome.json` (also leaves `smrt.cookbook.json` unformatted: apply writes it) | SvelteKit, TypeScript, Vitest, and Biome configuration | Not a smrt gap |
+| `vite.config.ts` (SvelteKit options), `package.json` `imports` (`#lib`), `tsconfig.json`, `src/app.html`, `vitest.config.ts`, `biome.json` | SvelteKit, TypeScript, Vitest, and Biome configuration | Not a smrt gap |
 
 ## Framework gaps
 
@@ -360,10 +253,7 @@ defaults (#3414); `AppShell`'s dock registry (#3415); and the runtime-only
 `smrt.ts` (#3416). s-m-r-t 0.55.1 fixed `/mcp` failing every `tools/list` and
 `tools/call` with `Duplicate MCP tool name: agentconfig_list` (#3490), and
 let the MCP routes take the runtime directly, which removed this template's
-last hand-written MCP wiring (#3491). Later releases shipped the cookbook
-intake this list last waited on: the cookbook shell (smrt-svelte `./cookbook`)
-and `smrt cookbook apply`, which copies this template by default
-(smrt-start#4).
+last hand-written MCP wiring (#3491).
 
 s-m-r-t 0.77.1 moved applications to SvelteKit 3: options live in
 `vite.config.ts` (there is no `svelte.config.js`) and app imports use `#lib/*`

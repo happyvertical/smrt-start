@@ -6,7 +6,7 @@ let { data }: PageProps = $props();
 </script>
 
 <svelte:head>
-  <title>Help · {data.cookbookApp?.cookbook.name ?? 'smrt starter'}</title>
+  <title>Help · smrt starter</title>
 </svelte:head>
 
 <!-- Report a problem and read your own requests; empty unless configured. -->

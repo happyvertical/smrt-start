@@ -61,12 +61,6 @@ describe('deployment declaration (x-happyvertical)', () => {
     );
   });
 
-  it('passes the master key to every service, by name only', () => {
-    expect(compose).toContain(
-      '\n  SMRT_SECRET_MASTER_KEY: ${SMRT_SECRET_MASTER_KEY:-}\n',
-    );
-  });
-
   it('passes the support variables to the web service only, by name only', () => {
     const web = service('web');
     for (const name of [
@@ -105,8 +99,7 @@ describe('deployment declaration (x-happyvertical)', () => {
     );
   });
 
-  // `smrt cookbook apply` does not copy `.github`: a generated app has no
-  // workflow to check.
+  // Template copies and archives can omit the repository workflow.
   it.skipIf(!existsSync(CI_WORKFLOW))('is checked in CI', () => {
     expect(readFileSync(CI_WORKFLOW, 'utf8')).toContain('pnpm deploy:check');
   });

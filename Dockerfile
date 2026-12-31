@@ -28,11 +28,7 @@ ENV SMRT_RUNTIME_PROFILE=self-hosted
 ENV SMRT_ASSETS_DIR=/data/assets
 COPY --from=build /app/build ./build
 COPY --from=build /app/.smrt ./.smrt
-# smrt.config.ts derives the model packages from package.json and the
-# optional cookbook through src/lib/features.ts, so both travel with it.
 COPY --from=build /app/smrt.config.ts ./smrt.config.ts
-COPY --from=build /app/src/lib/features.ts ./src/lib/features.ts
-COPY --from=build /app/smrt.cookbook.jso[n] ./
 RUN mkdir -p /data/assets && chown -R node:node /app /data/assets /usr/local/share/corepack
 USER node
 EXPOSE 3000
