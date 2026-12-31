@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto';
-import { supportCookbookLinks } from '@happyvertical/smrt-product-kit/support/surface';
 import { withPrincipalPermissionContext } from '@happyvertical/smrt-users';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -53,10 +52,6 @@ vi.mock('@happyvertical/smrt-app-runtime/sveltekit', async (original) => ({
       session: { authenticated: Boolean(locals.user) },
     }),
 }));
-vi.mock('../src/lib/features', () => ({
-  hasCookbookFile: () => false,
-  notesEnabled: () => true,
-}));
 vi.mock('../src/lib/server/smrt', () => ({
   runtime: {
     resolvedRuntime: async () => ({ profile: 'local' }),
@@ -106,12 +101,11 @@ const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
 const anonymous = { user: null, permissions: [] };
 
 describe('support: configuration', () => {
-  it('is off with nothing set, offering no entry and no tools', () => {
+  it('is off with nothing set, offering no tools', () => {
     const off = createAppSupport({ env: {} });
     expect(off.enabled).toBe(false);
     expect(off.toolScopes()).toEqual({});
     expect(off.mcpTools({ context: () => null })).toEqual([]);
-    expect(supportCookbookLinks(off.enabled)).toEqual([]);
   });
 
   it('refuses to start half configured', () => {

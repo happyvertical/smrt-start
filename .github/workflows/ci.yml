@@ -27,7 +27,11 @@ jobs:
           node-version: 26.12.1
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build
+      - name: Build Notes with a stray Cookbook file
+        run: |
+          cp tests/fixtures/unknown-recipe.cookbook.json smrt.cookbook.json
+          trap 'rm smrt.cookbook.json' EXIT
+          pnpm build
       - run: pnpm deploy:check
       - run: pnpm typecheck
       - run: pnpm test

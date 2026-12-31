@@ -4,7 +4,6 @@ import { enableTenancy, withTenant } from '@happyvertical/smrt-tenancy';
 import { createIsolatedTestDbFromManifest } from '@happyvertical/smrt-vitest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { notesEnabled } from '../src/lib/features';
 import type { Note } from '../src/lib/models/Note';
 import '../src/lib/models/Note';
 
@@ -14,8 +13,7 @@ let db: Awaited<ReturnType<typeof createIsolatedTestDbFromManifest>>;
 
 const notes = () => ObjectRegistry.getCollection<Note>('Note', { db: db.db });
 
-// The Notes example is optional (see src/lib/features.ts).
-describe.skipIf(!notesEnabled())('Note', () => {
+describe('Note', () => {
   beforeAll(async () => {
     enableTenancy();
     db = await createIsolatedTestDbFromManifest({ includeObjects: ['Note'] });

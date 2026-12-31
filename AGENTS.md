@@ -2,10 +2,9 @@
 
 A forkable s-m-r-t application: one owner, local SQLite, a Notes model, an
 in-app assistant, WebMCP for browser agents, and a read-only remote MCP
-endpoint. This legacy starter is a working reference for s-m-r-t's consumer
-surface (happyvertical/smrt#3367). `smrt cookbook apply` defaults to the CLI's
-bundled SvelteKit template (`bundled:sveltekit`). It uses this repository only
-when explicitly selected with `--template`.
+endpoint. This starter is a working reference for s-m-r-t's consumer
+surface (happyvertical/smrt#3367). Fork it to start with Notes. For a
+recipe-based project, use the CLI's bundled template (`bundled:sveltekit`).
 
 ## App work
 
@@ -14,13 +13,9 @@ Use the planner to choose recipes and the
 to scaffold a new project. For an existing app, start from its own layout,
 navigation, routes, and permissions. Build production features there and
 reuse the framework's existing runtime, session, and model-screen plumbing.
-The owner chooses whether the app uses Runtime Cookbook composition.
-
-For a fork moving off this starter's file-driven shell, follow the README's
+Declare consumed package models explicitly using the README's
 [app ownership steps](README.md#own-the-application-shell-and-hosted-models).
-The released Vite preset supports a static `smrt({ expose: [...] })` list for
-consumed package models. The legacy shell, settings and preferences still
-read `smrt.cookbook.json`, so migrate those consumers before removing the file.
+Keep build and runtime independent of `smrt.cookbook.json`.
 
 ## The rule this repository exists for
 
@@ -46,14 +41,12 @@ current in the same change that adds or removes such a file.
   (`effects: ['read']`) and also takes the models it exposes and the support
   kit's tools with their scopes (`notes.read`, `support.read`); local tokens
   come from `smrt app token`.
-- `src/lib/features.ts` — what this checkout is composed of: whether
-  `smrt.cookbook.json` exists, whether the Notes example is on (`NOTES`), and
-  the model packages `smrt.config.ts` hands the build. The build configs and
-  the routes read it, so they agree.
-- `src/lib/server/cookbook.ts`, `src/lib/cookbook/exports.ts` — the cookbook
-  shell: load `smrt.cookbook.json`, lay stored preferences over it, store edits.
-  `src/routes/s/[slug]` (section pages) and `src/routes/m/[pkg]/[model]/[[key]]`
-  (entry pages) render inside `CookbookApp` from `+layout.svelte`.
+- `src/routes/+layout.svelte` and `src/routes/settings/+page.svelte`
+  own the Notes navigation and shell settings. Support configuration adds
+  Help for signed-in people.
+- `smrt.config.ts` declares the framework packages whose models the app uses.
+  `vite.config.ts` declares which consumed models to host over REST. The
+  empty `expose` list keeps REST generation limited to app-owned models.
 - Generated and gitignored: `.smrt/`, `src/lib/server/smrt-register.ts`,
   `src/lib/types/smrt-generated/`, and the generated `src/routes/api/**`
   routes listed in `.gitignore`'s bounded block. Never edit or commit them.
@@ -70,13 +63,6 @@ current in the same change that adds or removes such a file.
 - The AI key lives only in the environment variable named by
   `smrt.config.ts` `ai.apiKeyEnv`.
 - Schema changes go through `pnpm db:migrate`; runtime never creates tables.
-- Without `smrt.cookbook.json` the app is the Notes app. With it, Notes is off
-  unless `NOTES` is `'keep'`; guard every Notes-only route, tool and test with
-  `notesEnabled()`.
-- For this starter's Cookbook intake, derive the consumed package list from
-  dependencies and read the recipe selection from `smrt.cookbook.json`.
-- Overview and layout edits are per-person preferences stored through
-  smrt-preferences; the cookbook file is the default and is never written back.
 
 ## Validation
 

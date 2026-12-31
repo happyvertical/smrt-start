@@ -25,9 +25,6 @@ x-runtime-environment: &runtime-environment
   PORT: "3000"
   SMRT_WORKER_CONCURRENCY: "4"
   ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
-  # Names only: values come from your environment or the ignored `.env`. Empty
-  # means unset. Without the master key, provider settings are unavailable.
-  SMRT_SECRET_MASTER_KEY: ${SMRT_SECRET_MASTER_KEY:-}
 
 # Deployment declaration (contract version 1, see the s-m-r-t deployment
 # guide). Compose ignores `x-` keys, so this file runs as it always would. A
